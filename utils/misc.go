@@ -2,6 +2,7 @@ package utils
 
 import (
 	"fmt"
+	"os"
 	"os/exec"
 	"strings"
 
@@ -35,11 +36,16 @@ func IsKubeadmVersionGreaterThan131(rootPath string) (int, error) {
 
 func getCurrentKubeadmVersion(rootPath string) (string, error) {
 	var kubeadmPath string
-	if rootPath != domain.DefaultRootPath {
+	
+	// Check if STYLUS_ROOT is set (agent mode)
+	if stylusRoot := os.Getenv("STYLUS_ROOT"); stylusRoot != "" {
+		kubeadmPath = fmt.Sprintf("%s/usr/bin/kubeadm", stylusRoot)
+	} else if rootPath != domain.DefaultRootPath {
 		kubeadmPath = fmt.Sprintf("%s/usr/bin/kubeadm", rootPath)
 	} else {
 		kubeadmPath = "kubeadm"
 	}
+	
 	cmd := exec.Command(kubeadmPath, "version", "-o", "short")
 	output, err := cmd.CombinedOutput()
 	if err != nil {
